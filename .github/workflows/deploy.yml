@@ -3,7 +3,8 @@ name: Deploy
 # After CI passes on main: build the image, push <sha> and "live" to ECR, start an App Runner
 # deployment, wait for it, then measure per-tool latency from this (US-hosted) runner.
 # Credentials come from GitHub OIDC (infra/nuvio-remit.yaml, GitHubDeployRole); no AWS keys are stored.
-# Skipped until the repository variable AWS_DEPLOY_ROLE_ARN is set.
+# Skipped until the repository variable AWS_DEPLOY_ROLE_ARN is set. While the service is paused,
+# the image is still pushed but no deployment starts.
 
 on:
   workflow_run:
@@ -71,6 +72,13 @@ jobs:
             --query "ServiceSummaryList[?ServiceName=='${STACK}'].ServiceArn | [0]" --output text)
           if [ -z "$arn" ] || [ "$arn" = "None" ]; then
             echo "::notice::Image pushed. No App Runner service yet: update the stack with CreateService=true."
+            echo "deployed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # A paused service (scripts/hosted.sh pause) rejects deployments; keep the image and stop.
+          state=$(aws apprunner describe-service --service-arn "$arn" --query Service.Status --output text)
+          if [ "$state" != "RUNNING" ]; then
+            echo "::notice::Image pushed. Service is ${state}, so no deployment; resume it with scripts/hosted.sh resume."
             echo "deployed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
