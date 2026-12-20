@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="345" viewBox="0 0 1000 345" role="img" aria-labelledby="t d">
+  <title id="t">Nuvio Remit architecture</title>
+  <desc id="d">The web simulator talks to a relay that stands in for Alexa+. The relay runs the model on Amazon Bedrock and calls the MCP server, which any MCP client can also call. The MCP server hands every request to core rules, which keep the SQLite ledger.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
+  </defs>
+  <style>
+    text { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; fill: #475569; font-size: 13px; }
+    .h { font-size: 20px; font-weight: 700; fill: #0f172a; }
+    .s { font-size: 13.5px; fill: #64748b; }
+    .t { font-size: 15px; font-weight: 650; fill: #0f172a; }
+    .box { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.3; }
+    .key { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.6; }
+    .dash { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.3; stroke-dasharray: 5 4; }
+    .ln { stroke: #64748b; stroke-width: 1.8; fill: none; }
+  </style>
+
+  <rect x="0.5" y="0.5" width="999" height="344" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+
+  <text x="40" y="48" class="h">Nuvio Remit</text>
+  <text x="40" y="72" class="s">The model can only ask; the server decides whether money moves.</text>
+
+  <!-- Request path -->
+  <rect x="40" y="110" width="180" height="76" rx="10" class="box"/>
+  <text x="130" y="143" class="t" text-anchor="middle">Web simulator</text>
+  <text x="130" y="165" text-anchor="middle">voice and chat</text>
+
+  <rect x="280" y="110" width="180" height="76" rx="10" class="box"/>
+  <text x="370" y="143" class="t" text-anchor="middle">Relay</text>
+  <text x="370" y="165" text-anchor="middle">stands in for Alexa+</text>
+
+  <rect x="520" y="110" width="180" height="76" rx="10" class="box"/>
+  <text x="610" y="143" class="t" text-anchor="middle">MCP server</text>
+  <text x="610" y="165" text-anchor="middle">14 tools</text>
+
+  <rect x="760" y="110" width="200" height="76" rx="10" class="key"/>
+  <text x="860" y="143" class="t" text-anchor="middle">Core rules</text>
+  <text x="860" y="165" text-anchor="middle">limits · tokens · step-up code</text>
+
+  <!-- Dependencies -->
+  <rect x="280" y="250" width="180" height="64" rx="10" class="box"/>
+  <text x="370" y="278" class="t" text-anchor="middle">Amazon Bedrock</text>
+  <text x="370" y="298" text-anchor="middle">the language model</text>
+
+  <rect x="520" y="250" width="180" height="64" rx="10" class="dash"/>
+  <text x="610" y="278" class="t" text-anchor="middle">Any MCP client</text>
+  <text x="610" y="298" text-anchor="middle">Alexa+, Inspector, curl</text>
+
+  <rect x="760" y="250" width="200" height="64" rx="10" class="box"/>
+  <text x="860" y="278" class="t" text-anchor="middle">SQLite ledger</text>
+  <text x="860" y="298" text-anchor="middle">simulated money</text>
+
+  <!-- Arrows -->
+  <line x1="222" y1="148" x2="277" y2="148" class="ln" marker-end="url(#arr)"/>
+  <line x1="462" y1="148" x2="517" y2="148" class="ln" marker-end="url(#arr)"/>
+  <line x1="702" y1="148" x2="757" y2="148" class="ln" marker-end="url(#arr)"/>
+  <line x1="370" y1="189" x2="370" y2="247" class="ln" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <line x1="610" y1="247" x2="610" y2="189" class="ln" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+  <line x1="860" y1="189" x2="860" y2="247" class="ln" marker-end="url(#arr)"/>
+</svg>

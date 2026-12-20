@@ -11,7 +11,22 @@ Built for the **Alexa+ track** of [Build, Ship, Shape: Amazon Developer Hackatho
 
 > **The simulator is the demo.** Amazon's Alexa+ toolchain (the Alexa+ CLI, MCP Toolkit and web simulator) is not available to hackathon participants, so this repo ships its own web simulator that stands in for Alexa+ and calls the MCP server exactly as Alexa+ would. Judges can run everything locally with **nothing but Node** (and the pnpm that comes with it): no AWS account, no API key (see [Run it locally with no AWS account](#run-it-locally-with-no-aws-account)).
 
-> **Or try the hosted copy:** https://xqnsayyu6m.us-east-1.awsapprunner.com, live on AWS App Runner through the judging period (to November 20, 2026), with Amazon Bedrock (Nova 2 Lite) and Amazon Polly's voice. The access code is in the Devpost submission. See [The hosted copy](#the-hosted-copy).
+> **Hosted copy:** it ran on AWS App Runner through the judging period, with Amazon Bedrock (Nova 2 Lite) and Amazon Polly's voice. It is now paused between showings and can be brought back in a few minutes; see [The hosted copy](#the-hosted-copy).
+
+## At a glance
+
+- **Problem.** A voice assistant shouldn't be trusted to move money by itself: it can mishear "five hundred" as "five thousand", invent a recipient, or be talked into confirming. The rules have to live on the server.
+- **What it is.** A TypeScript MCP server with 14 tools (rate, quote, read-back, confirm, track, cancel, limits, alerts, help), a voice simulator that drives it through a real LLM, and an on-screen transfer view.
+- **How money stays safe.** The model can only *ask*. A transfer needs a spoken read-back, a single-use 5-minute token bound to the caller, limits checked in core, and a one-time code sent to the phone that never appears in any tool result, so the model cannot approve on its own. Refusals are structured data the assistant can explain.
+- **Engineering.** Integer minor units for all money; business rules in `src/core` with no framework imports; token use and the money change in one SQLite transaction; live ECB rates with a cache and fallback.
+- **Quality.** About 8,000 lines of TypeScript with 354 unit and integration tests, Playwright end-to-end tests, and LLM conversation evals that check tool choice, word-for-word read-backs and forbidden words. CI runs on every push.
+- **Shipping.** Multi-stage Docker image, CloudFormation, deploy to AWS App Runner through GitHub OIDC (no stored keys), and a per-tool p95 latency gate under 500 ms. The confirmation pattern is published on npm as [`mcp-confirm-gate`](#open-source-mcp-confirm-gate).
+
+### Architecture
+
+![Architecture: web simulator, relay that stands in for Alexa+ and runs the model on Amazon Bedrock, MCP server, core rules, SQLite ledger](assets/architecture.svg)
+
+The browser never calls `/mcp`. The relay plays the part of Alexa+: it runs the model, and the model reaches the money only through the same MCP tools any client would use.
 
 ## Built for Alexa+
 
@@ -39,7 +54,7 @@ Four safety properties guard every transfer (a cancel, which can only refund the
 
 ## Status
 
-Phase 4b (MCP Apps view), on top of Phases 1–4. All 14 tools work over `POST /mcp` with server-enforced refusals, including a step-up code before a transfer is sent and `get_pending`, which carries context across conversations. The transfer tools show an [MCP Apps](#mcp-apps-view) view. The simulator runs the whole demo with no language model (scripted mode), or live with Amazon Bedrock or any OpenAI-compatible model. See the phase plan in `docs/SPEC.md`.
+Complete and submitted to the hackathon (October 2026); maintained since with dependency updates. Built through Phase 4b (MCP Apps view), on top of Phases 1–4. All 14 tools work over `POST /mcp` with server-enforced refusals, including a step-up code before a transfer is sent and `get_pending`, which carries context across conversations. The transfer tools show an [MCP Apps](#mcp-apps-view) view. The simulator runs the whole demo with no language model (scripted mode), or live with Amazon Bedrock or any OpenAI-compatible model. See the phase plan in `docs/SPEC.md`.
 
 | Tool | Does | Moves money |
 | --- | --- | --- |
@@ -110,7 +125,7 @@ For recording, `/?dev=1` adds dev controls (advance the ticker, release the held
 
 ### The hosted copy
 
-https://xqnsayyu6m.us-east-1.awsapprunner.com runs this repository's `main` on AWS App Runner (see [Deploy](#deploy-to-aws-app-runner-optional)), with the live model and Polly's voice. Open it and enter the access code from the Devpost submission. For the controls the demo script uses (advance the ticker to Paid out, fire a rate alert, release the held transfer, reset the demo data), open `https://xqnsayyu6m.us-east-1.awsapprunner.com/?dev=1` and enter the dev-controls code from the same place.
+https://xqnsayyu6m.us-east-1.awsapprunner.com runs this repository's `main` on AWS App Runner (see [Deploy](#deploy-to-aws-app-runner-optional)), with the live model and Polly's voice. Since judging ended it is **paused** (no compute charges) and brought back on request, so the link may not answer. If you'd like to see it live, open an issue or contact the author; until then, [run it locally](#run-it-locally-with-no-aws-account) in a couple of minutes. When it is up, enter the access code you were given. For the controls the demo script uses (advance the ticker to Paid out, fire a rate alert, release the held transfer, reset the demo data), open `https://xqnsayyu6m.us-east-1.awsapprunner.com/?dev=1` and enter the dev-controls code.
 
 - **Everyone shares one simulated ledger.** Opening the page after 20 quiet minutes, or on a new day in Dubai, reloads the demo data (`SIM_AUTO_RESET_MINUTES=20`), so each visitor starts from the seed with today's dates. **Reset demo data** in the dev controls starts over at any time.
 - **Daily caps** keep a public URL's bill bounded: 300 assistant calls and 40,000 voice characters a day (UTC). When the voice allowance is used, the page switches to the browser's voice.
@@ -173,6 +188,8 @@ Hosting isn't needed to judge or run this project; this is for a public URL. Eve
 3. **Push the first image**: run the *Deploy* workflow (Actions → Deploy → Run workflow). With no service yet it pushes `<sha>` and `live` to ECR and stops.
 4. **Create the service**: update the stack with `CreateService=true`. The output `ServiceUrl` is the public URL; the MCP endpoint is `<ServiceUrl>/mcp`.
 5. From then on every push to `main` in this repository that passes CI (never a pull request or a fork) builds, pushes, starts an App Runner deployment, waits for it, and records p50/p95 latency for all 14 tools from the (US-hosted) runner in the job summary, failing if any p95 exceeds 500 ms.
+
+**Pause and resume.** `scripts/hosted.sh status|pause|resume|codes` (Bash, AWS CLI v2) manages the running service: `pause` stops compute billing and keeps the URL, `resume` waits until it is running and checks `/health`, and `codes` prints the simulator and dev-controls codes from Secrets Manager (never the Bearer token). A resumed service starts from the demo seed. While it is paused, the Deploy workflow still pushes images but skips the deployment.
 
 The service runs exactly one instance (min = max = 1) because the SQLite ledger lives on it; each deploy starts from the demo seed, and `AutoResetMinutes` (default 20) gives each new visitor fresh demo data. The template's defaults are 0.25 vCPU and 0.5 GB, with daily caps of 300 assistant calls and 40,000 Polly characters. Its role may call only the configured Bedrock model. The simulator access code and dev-controls code are in Secrets Manager. AWS closed App Runner to new customers on April 30, 2026, though this account, which had never used it, could still create a service; an account that can't can run the same image on Amazon ECS Express Mode.
 
