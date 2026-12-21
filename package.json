@@ -33,10 +33,10 @@
     "db:seed": "tsx src/db/cli.ts seed"
   },
   "dependencies": {
-    "@aws-sdk/client-bedrock-runtime": "^3.1178.0",
-    "@aws-sdk/client-polly": "^3.1178.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1193.0",
+    "@aws-sdk/client-polly": "^3.1193.0",
     "@modelcontextprotocol/ext-apps": "^1.7.5",
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "better-sqlite3": "^13.2.0",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
@@ -44,18 +44,18 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.66.1",
     "@types/better-sqlite3": "^9.6.0",
     "@types/express": "^5.0.6",
-    "@types/node": "^22.20.7",
+    "@types/node": "^22.20.8",
     "@types/supertest": "^7.2.1",
-    "eslint": "^10.16.0",
-    "prettier": "^3.10.1",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
     "supertest": "^7.3.2",
     "tsup": "^9.0.0",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.74.0",
+    "typescript-eslint": "^8.76.0",
     "vitest": "^5.1.2"
   }
 }
